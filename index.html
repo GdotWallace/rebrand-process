@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Brand Rebrand Process</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Georgia,serif;background:#fafafa;color:#1a1a1a;min-height:100vh;}
+button,input{font-family:Georgia,serif;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:2px;}
+
+#root{max-width:620px;margin:0 auto;padding:2.5rem 1.5rem;}
+
+.title{text-align:center;margin-bottom:1.5rem;}
+.title h1{font-size:13px;font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#1a1a1a;}
+.title p{font-size:11px;color:#aaa;margin-top:4px;letter-spacing:.04em;}
+
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;}
+.pbar-track{flex:1;height:2px;background:#e8e8e8;border-radius:1px;}
+.pbar-fill{height:2px;background:#1a1a1a;border-radius:1px;transition:width .3s;}
+.pbar-label{font-size:10px;color:#aaa;white-space:nowrap;font-family:monospace;}
+
+.pill{display:flex;justify-content:center;margin:4px 0;}
+.pill-inner{width:220px;padding:11px 20px;border-radius:32px;border:2px solid #1a1a1a;font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#1a1a1a;text-align:center;background:#fff;}
+
+.arrow{display:flex;justify-content:center;height:20px;align-items:center;}
+
+.phase-bar{width:100%;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;margin:4px 0;}
+.phase-bar.dark{background:#1a1a1a;border:1.5px solid #1a1a1a;}
+.phase-bar.light{background:#f0f0f0;border:1.5px solid #1a1a1a;}
+.phase-bar .ph-label{font-size:10px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase;}
+.phase-bar.dark .ph-label{color:#fff;}
+.phase-bar.light .ph-label{color:#1a1a1a;}
+.phase-bar .ph-count{font-size:10px;}
+.phase-bar.dark .ph-count{color:rgba(255,255,255,.45);}
+.phase-bar.light .ph-count{color:#888;}
+
+.nodes-col{display:flex;flex-direction:column;align-items:center;}
+
+.node-card{width:300px;padding:10px 16px;border:1.5px solid #1a1a1a;border-radius:6px;cursor:pointer;text-align:center;transition:background .15s;}
+.node-card:hover{background:#f5f5f5;}
+.node-card.done{background:#1a1a1a;}
+.node-num{font-size:10px;color:#aaa;margin-bottom:2px;font-family:monospace;letter-spacing:.05em;}
+.node-card.done .node-num{color:rgba(255,255,255,.45);}
+.node-name{font-size:12px;font-weight:bold;color:#1a1a1a;line-height:1.3;}
+.node-card.done .node-name{color:#fff;}
+.node-sub{font-size:10px;color:#aaa;margin-top:2px;}
+.node-card.done .node-sub{color:rgba(255,255,255,.45);}
+
+.tier-row{display:flex;gap:8px;width:100%;}
+.tier-arrows{display:flex;gap:8px;width:100%;}
+.tier-arrow-cell{flex:1;display:flex;justify-content:center;}
+
+.tier-card{flex:1;padding:10px 8px;border:1.5px solid #1a1a1a;border-radius:6px;cursor:pointer;text-align:center;transition:background .15s;}
+.tier-card:hover{background:#f5f5f5;}
+.tier-card.done{background:#1a1a1a;}
+.tier-label-sm{font-size:10px;color:#aaa;margin-bottom:3px;letter-spacing:.08em;text-transform:uppercase;}
+.tier-card.done .tier-label-sm{color:rgba(255,255,255,.45);}
+.tier-num{font-size:10px;color:#aaa;font-family:monospace;margin-bottom:2px;}
+.tier-card.done .tier-num{color:rgba(255,255,255,.45);}
+.tier-name{font-size:11px;font-weight:bold;color:#1a1a1a;line-height:1.3;}
+.tier-card.done .tier-name{color:#fff;}
+
+.diamonds{display:flex;justify-content:space-between;padding:6px calc(16.66% + 4px);align-items:center;}
+.diamond{width:14px;height:14px;border:1.5px solid #1a1a1a;transform:rotate(45deg);background:#fff;flex-shrink:0;}
+
+.legend{display:flex;gap:20px;justify-content:center;margin-top:2rem;padding-top:1rem;border-top:.5px solid #e8e8e8;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#aaa;}
+.legend-swatch{width:12px;height:12px;border-radius:2px;}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;}
+.panel{background:#fff;border:1px solid #ddd;border-radius:8px;padding:1.5rem;width:min(540px,92vw);max-height:82vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
+.panel-node-num{font-size:10px;color:#aaa;font-family:monospace;margin-bottom:2px;}
+.panel-node-name{font-size:15px;font-weight:bold;color:#1a1a1a;margin-bottom:2px;}
+.panel-phase{font-size:11px;color:#aaa;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{font-size:12px;padding:6px 12px;border-radius:6px;border:.5px solid #ccc;background:#fff;color:#1a1a1a;cursor:pointer;}
+.btn:hover{background:#f5f5f5;}
+.btn.solid{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.btn.solid:hover{opacity:.85;}
+.btn.ml{margin-left:auto;}
+.prompt-text{font-size:12px;line-height:1.8;color:#555;background:#f7f7f7;border-radius:6px;padding:1rem;white-space:pre-wrap;}
+.ai-msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;max-height:260px;overflow-y:auto;}
+.msg{font-size:12px;line-height:1.7;padding:8px 12px;border-radius:6px;max-width:90%;}
+.msg.user{background:#f0f0f0;align-self:flex-end;}
+.msg.assistant{background:#fff;border:.5px solid #e8e8e8;align-self:flex-start;}
+.msg.thinking{color:#bbb;font-style:italic;padding:8px 12px;font-size:12px;}
+.ai-input-row{display:flex;gap:6px;}
+.ai-input-row input{flex:1;font-size:12px;padding:7px 10px;border-radius:6px;border:.5px solid #ccc;color:#1a1a1a;background:#fff;outline:none;}
+.ai-input-row input:focus{border-color:#888;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+const NODES = {
+  1:{name:"Audit Existing Brand",sub:"Identity, digital, positioning",phase:"Phase 01 — Brand Strategy & Research",prompt:"Review the client's current brand across all touchpoints. Assess visual identity, tone of voice, digital presence, and positioning. Identify what is working, what is dated, and where the brand has whitespace to move into. Output: a structured audit with observations across identity, voice, and positioning."},
+  2:{name:"User Research",sub:"Methods, synthesis, findings",phase:"Phase 01 — Brand Strategy & Research",prompt:"Define the research approach for understanding the target audience. Identify primary research methods, the questions to answer, and the sources to draw from. Output: a research plan and synthesised findings covering who the audience is, what they value, and what they are not getting."},
+  3:{name:"Competitive Analysis",sub:"Landscape map, whitespace",phase:"Phase 01 — Brand Strategy & Research",prompt:"Map the competitive landscape. Identify direct and indirect competitors. For each, assess: visual identity, tone of voice, positioning, and digital presence. Output: a landscape map with observations on conventions, whitespace, and differentiation opportunities."},
+  4:{name:"Define Target Audience",sub:"Personas, attributes, implications",phase:"Phase 01 — Brand Strategy & Research",prompt:"Using the research from Node 02 and competitive analysis from Node 03, define the primary target audience. Build a profile with 8–10 attributes. For each attribute, note the brand implication. Output: a two-column table — attribute left, brand implication right."},
+  5:{name:"Positioning Framework",sub:"Four-part formula, brand essence",phase:"Phase 01 — Brand Strategy & Research",prompt:"Using the target audience, competitive landscape, and brand audit, develop the positioning framework. Apply the four-part formula: Target → Category → Rational Benefit → Emotional Benefit. Build toward a Brand Essence Chart."},
+  6:{name:"Positioning Statement",sub:"Locked wording",phase:"Phase 01 — Brand Strategy & Research",prompt:"Develop the single locked positioning statement from the Node 05 framework. The statement should be clear, differentiated, and defensible. It names who the brand is for, what category it operates in, and what it delivers that no competitor can credibly claim."},
+  7:{name:"Messaging Architecture",sub:"Platform, TOV matrix, headlines",phase:"Phase 01 — Brand Strategy & Research",prompt:"Build the messaging architecture from the locked positioning. Define: campaign platform, key messages by audience segment, tone of voice matrix (three named tones with description, do, and don't for each), and sample headlines. Output: a complete messaging architecture document."},
+  8:{name:"Logo Exploration & Refinement",sub:"Concepts, critique, refinement",phase:"Phase 02 — Visual Identity System",prompt:"Using the approved brand strategy as a brief, develop logo concept directions. For each provide: name, strategic rationale, visual description, and how it expresses brand values. Score each against: Distinctive, Scalable, System-Compatible, Strategically Grounded. Refine the chosen direction to a lockup-ready mark."},
+  9:{name:"Color Palette Development",sub:"Extraction, roles, functional review",phase:"Phase 02 — Visual Identity System",prompt:"Using the approved moodboard, extract the dominant color families and assign palette roles: Primary, Secondary, Accent, Neutral. Run functional checks (WCAG contrast, mono behavior, dark mode). Cross-reference against industry conventions. Output: locked palette with hex values, roles, and usage rules."},
+  10:{name:"Typography Selection",sub:"Audit, pairing, licensing",phase:"Phase 02 — Visual Identity System",prompt:"Receive typeface submissions. For each, run: foundry and licensing audit, structural attribute analysis, rendering environment test, and historical context research. Develop pairing logic. Output: locked typeface selection with role assignments and licensing confirmed."},
+  11:{name:"Photography & Art Direction",sub:"Principles, moodboard criteria",phase:"Phase 02 — Visual Identity System",prompt:"Derive art direction principles from the locked brand strategy, tone of voice, and color palette. Define: subject matter, composition, lighting, mood, and what to avoid. Build moodboard criteria. Output: a named set of art direction principles governing all photography."},
+  12:{name:"Tier 1 — Foundations",sub:"Tokens, grid, type scale",phase:"Phase 02 — Visual Identity System",prompt:"Build the foundations layer: color tokens, typography scale, spacing and grid system, iconography approach, and motion principles. For each section, run a checklist against your own work and a competitive audit. Output: locked Tier 1 foundations."},
+  13:{name:"Tier 2 — Components",sub:"Navigation, cards, forms",phase:"Phase 02 — Visual Identity System",prompt:"Using locked Tier 1 foundations, build the component library. Define: navigation components, content cards, buttons and CTAs, form elements, media components, and editorial components. Confirm token usage, state behavior, and responsive rules. Output: locked Tier 2 component set."},
+  14:{name:"Tier 3 — Patterns",sub:"Screens, campaign, OOH",phase:"Phase 02 — Visual Identity System",prompt:"Using locked Tier 1 and Tier 2, define patterns and applications: screen templates, editorial layouts, campaign formats, OOH and print, and brand applications. Complete the system stress test. Output: locked Tier 3 patterns. This sign-off locks the complete three-tier design system."},
+  15:{name:"Presentation & Execution",sub:"Delivery audit, deck brief",phase:"Phase 03 — Applications & Launch Rollout",prompt:"Audit all upstream outputs against the locked design system. Reconcile any applied work produced before the system was locked. Then brief the 13-slide presentation deck — each slide sourced from a confirmed upstream node output. Nothing invented."},
+  16:{name:"Brand Story & Guidelines",sub:"One-sheet PDF",phase:"Phase 03 — Applications & Launch Rollout",prompt:"Synthesise approved outputs from Nodes 01–14 into two deliverables. First: a single tight paragraph brand story, maximum 80 words, in the confirmed tone of voice. Second: a guidelines one-sheet as a print-ready PDF covering logo, color, typography, photography, and tone of voice — rules first, specifications below."},
+  17:{name:"Campaign Strategy & Execution",sub:"Platform, channels, directions",phase:"Phase 03 — Applications & Launch Rollout",prompt:"Define the campaign platform — the single idea all executions express. Select channels and assign each a role. For each selected channel write an executional direction. Output: a campaign strategy brief with locked platform statement, channel strategy, and executional directions."},
+  18:{name:"Community Building",sub:"Definition, touchpoints, behavior",phase:"Phase 03 — Applications & Launch Rollout",prompt:"Define the brand's community strategy. Identify who the community is built around, what holds it together, and the brand's role. Select touchpoints and define how the brand behaves in each. Output: a community strategy with definition, selected touchpoints, and behavioral guidelines."},
+  19:{name:"Partnerships & Press Outreach",sub:"Partners, press, outreach targets",phase:"Phase 03 — Applications & Launch Rollout",prompt:"Define the partnership strategy and criteria. Define the press positioning — the story to tell, the story to avoid, the one-line press description, and the three facts every contact should know. Identify first-wave outreach targets."}
+};
+
+const P1=[1,2,3,4,5,6,7],P2=[8,9,10,11],TIERS=[12,13,14],P3=[15,16,17,18,19];
+const completed=new Set();
+let activeNode=null,aiHistory=[],showPrompt=false,showAI=false,isLoading=false;
+
+function svg_arrow(){return `<div class="arrow"><svg width="2" height="20"><line x1="1" y1="0" x2="1" y2="20" stroke="#1a1a1a" stroke-width="1.5"/></svg></div>`;}
+function svg_arrow_sm(){return `<div class="arrow"><svg width="2" height="16"><line x1="1" y1="0" x2="1" y2="16" stroke="#1a1a1a" stroke-width="1.5"/></svg></div>`;}
+
+function nodeCard(id){
+  const n=NODES[id],done=completed.has(id);
+  return `<div class="node-card${done?' done':''}" onclick="openPanel(${id})">
+    <div class="node-num">NODE ${String(id).padStart(2,'0')}</div>
+    <div class="node-name">${n.name}</div>
+    <div class="node-sub">${n.sub}</div>
+  </div>`;
+}
+
+function tierCard(id){
+  const n=NODES[id],done=completed.has(id);
+  const tl=id===12?'Tier 1':id===13?'Tier 2':'Tier 3';
+  return `<div class="tier-card${done?' done':''}" onclick="openPanel(${id})">
+    <div class="tier-label-sm">${tl}</div>
+    <div class="tier-num">NODE ${id}</div>
+    <div class="tier-name">${n.name.replace(/Tier \d — /,'')}</div>
+  </div>`;
+}
+
+function nodeSection(ids){
+  return `<div class="nodes-col">${ids.map((id,i)=>`${nodeCard(id)}${i<ids.length-1?svg_arrow():''}`).join('')}</div>`;
+}
+
+function renderApp(){
+  const pct=Math.round((completed.size/19)*100);
+  document.getElementById('root').innerHTML=`
+    <div class="title"><h1>Brand Rebrand Process</h1><p>A 3-Phase Template</p></div>
+    <div class="progress-row">
+      <div class="pbar-track"><div class="pbar-fill" style="width:${pct}%"></div></div>
+      <div class="pbar-label">${completed.size} / 19 complete</div>
+    </div>
+    <div class="pill"><div class="pill-inner">▶ Project Start</div></div>
+    ${svg_arrow()}
+    <div class="phase-bar dark"><span class="ph-label">Phase 01 — Brand Strategy &amp; Research</span><span class="ph-count">7 Nodes</span></div>
+    <div style="margin-top:6px"></div>
+    ${nodeSection(P1)}
+    ${svg_arrow()}
+    <div class="phase-bar dark"><span class="ph-label">Phase 02 — Visual Identity System</span><span class="ph-count">7 Nodes</span></div>
+    <div style="margin-top:6px"></div>
+    ${nodeSection(P2)}
+    ${svg_arrow_sm()}
+    <div class="tier-arrows">${TIERS.map(()=>`<div class="tier-arrow-cell">${svg_arrow_sm()}</div>`).join('')}</div>
+    <div class="tier-row">${TIERS.map(id=>tierCard(id)).join('')}</div>
+    <div class="diamonds"><div class="diamond"></div><div class="diamond"></div></div>
+    ${svg_arrow_sm()}
+    <div class="phase-bar light"><span class="ph-label">Phase 03 — Applications &amp; Launch Rollout</span><span class="ph-count">5 Nodes</span></div>
+    <div style="margin-top:6px"></div>
+    ${nodeSection(P3)}
+    ${svg_arrow()}
+    <div class="pill"><div class="pill-inner">✓ Rebrand Complete</div></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch" style="border:1.5px solid #1a1a1a;background:#fff"></div>Pending</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#1a1a1a"></div>Complete</div>
+    </div>
+    ${renderPanel()}
+  `;
+}
+
+function renderPanel(){
+  if(!activeNode)return '';
+  const n=NODES[activeNode];
+  return `
+    <div class="overlay" onclick="closePanel(event)">
+      <div class="panel" onclick="event.stopPropagation()">
+        <div>
+          <div class="panel-node-num">NODE ${String(activeNode).padStart(2,'0')}</div>
+          <div class="panel-node-name">${n.name}</div>
+          <div class="panel-phase">${n.phase}</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="togglePrompt()">${showPrompt?'Hide prompt':'Show prompt'}</button>
+          <button class="btn solid" onclick="toggleAI()">Run with Claude ↗</button>
+          <button class="btn" onclick="toggleComplete()">${completed.has(activeNode)?'Completed ✓':'Mark complete'}</button>
+          <button class="btn ml" onclick="closePanel()">Close</button>
+        </div>
+        ${showPrompt?`<div class="prompt-text">${n.prompt}</div>`:''}
+        ${showAI?renderAI():''}
+      </div>
+    </div>`;
+}
+
+function renderAI(){
+  const msgs=aiHistory.map(m=>`<div class="msg ${m.role==='user'?'user':'assistant'}">${escHtml(m.content)}</div>`).join('');
+  const thinking=isLoading?'<div class="msg thinking">Thinking...</div>':'';
+  return `
+    <div>
+      <div class="ai-msgs" id="ai-msgs">${msgs}${thinking}</div>
+      <div class="ai-input-row">
+        <input id="ai-input" type="text" placeholder="Ask about this node or type 'run'..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+        <button class="btn solid" onclick="sendMsg()">Send ↗</button>
+      </div>
+    </div>`;
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function scrollMsgs(){const el=document.getElementById('ai-msgs');if(el)el.scrollTop=el.scrollHeight;}
+
+function openPanel(id){activeNode=id;showPrompt=false;showAI=false;aiHistory=[];isLoading=false;renderApp();scrollMsgs();}
+function closePanel(e){if(e&&e.target&&e.target.classList.contains('overlay')||!e){activeNode=null;renderApp();}}
+function togglePrompt(){showPrompt=!showPrompt;renderApp();scrollMsgs();}
+function toggleComplete(){if(completed.has(activeNode))completed.delete(activeNode);else completed.add(activeNode);renderApp();scrollMsgs();}
+
+function toggleAI(){
+  showAI=!showAI;
+  if(showAI&&aiHistory.length===0){
+    aiHistory.push({role:'assistant',content:`Ready to work through Node ${String(activeNode).padStart(2,'0')}: ${NODES[activeNode].name}. Type "run" to begin, or ask any question about this node.`});
+  }
+  renderApp();scrollMsgs();
+}
+
+async function sendMsg(){
+  if(isLoading)return;
+  const inp=document.getElementById('ai-input');
+  const text=inp?inp.value.trim():'';
+  if(!text)return;
+  aiHistory.push({role:'user',content:text});
+  isLoading=true;renderApp();scrollMsgs();
+  const n=NODES[activeNode];
+  const messages=aiHistory.filter(m=>m.role!=='loading');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a brand strategy assistant helping a user work through a structured rebrand process. The user is on Node ${activeNode}: "${n.name}". The node directive: ${n.prompt}\n\nHelp the user execute this node. Be specific and practical. If the user types "run", walk them through the node step by step, one question at a time.`,
+        messages:messages
+      })
+    });
+    const data=await res.json();
+    const reply=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    aiHistory.push({role:'assistant',content:reply});
+  }catch(e){
+    aiHistory.push({role:'assistant',content:'Something went wrong. Please try again.'});
+  }
+  isLoading=false;renderApp();scrollMsgs();
+}
+
+renderApp();
+</script>
+</body>
+</html>
